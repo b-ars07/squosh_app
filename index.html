@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сквош турнир 5 игроков</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .schedule-table, .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .schedule-table th, .schedule-table td,
+        .results-table th, .results-table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9em;
+        }
+        
+        .schedule-table th, .results-table th {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: bold;
+        }
+        
+        .court1 {
+            background: rgba(76, 175, 80, 0.3);
+            font-weight: bold;
+        }
+        
+        .court2 {
+            background: rgba(33, 150, 243, 0.3);
+            font-weight: bold;
+        }
+        
+        .resting {
+            background: rgba(255, 193, 7, 0.3);
+            opacity: 0.8;
+        }
+        
+        .score-input-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin: 2px 0;
+        }
+        
+        .score-input {
+            width: 35px;
+            padding: 6px 3px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .score-input.invalid {
+            border-color: #ff5722;
+            background: rgba(255, 87, 34, 0.2);
+        }
+        
+        .score-input.valid {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.2);
+        }
+        
+        .match-status {
+            font-size: 11px;
+            margin-top: 3px;
+        }
+        
+        .match-status.invalid {
+            color: #ff5722;
+        }
+        
+        .match-status.valid {
+            color: #4caf50;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .player-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .player-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .player-stats {
+            text-align: left;
+            margin-top: 8px;
+            font-size: 0.9em;
+        }
+        
+        .player-stats div {
+            margin: 3px 0;
+            padding: 1px 0;
+        }
+        
+        .warning {
+            background: rgba(33, 150, 243, 0.3);
+            border: 1px solid rgba(33, 150, 243, 0.6);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        
+        .time-display {
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: bold;
+        }
+        
+        .ranking {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .completed-match {
+            background: rgba(76, 175, 80, 0.2);
+        }
+        
+        .matrix-cell {
+            padding: 6px;
+            font-size: 0.8em;
+        }
+        
+        .help-text {
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.8);
+            margin: 10px 0;
+            font-style: italic;
+        }
+        
+        .court-header {
+            font-weight: bold;
+            font-size: 1em;
+        }
+        
+        .round-marker {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .random-match {
+            background: rgba(76, 175, 80, 0.3);
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 1024px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .schedule-table, .results-table {
+                font-size: 0.8em;
+            }
+            
+            .score-input {
+                width: 30px;
+                font-size: 12px;
+            }
+            
+            .tabs {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏓 Сквош турнир 5 игроков - 2 корта</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('schedule')">📅 Расписание</button>
+            <button class="tab" onclick="switchTab('standings')">🏆 Турнирная таблица</button>
+            <button class="tab" onclick="switchTab('matrix')">📊 Матрица встреч</button>
+            <button class="tab" onclick="switchTab('stats')">📈 Статистика</button>
+        </div>
+
+        <!-- Расписание -->
+        <div id="schedule" class="tab-content active">
+            <div class="warning">
+                <strong>🏟️ Формат:</strong> 5 игроков на 2 кортах, 1,5 часа (91 минута). 
+                Каждый раунд = 7 минут. В каждом слоте 4 играют, 1 отдыхает.
+                <br><strong>🎯 Правила сквоша:</strong> До 11 очков с преимуществом в 2 очка.
+            </div>
+            
+            <div class="help-text">
+                🟢 Корт 1 | 🔵 Корт 2 | 🟡 Отдых | Вводите счет в формате "11:9"
+            </div>
+
+            <div style="margin: 15px 0; text-align: center;">
+                <button onclick="addBalancedMatch()" style="padding: 12px 24px; background: rgba(76, 175, 80, 0.8); border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; font-size: 16px; margin-right: 10px;">
+                    ⚖️ Добавить сбалансированный матч
+                </button>
+                <span id="balanced-match-info" style="font-size: 0.9em; color: rgba(255, 255, 255, 0.8);"></span>
+            </div>
+
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>Слот</th>
+                        <th>Время</th>
+                        <th class="court-header">🟢 Корт 1</th>
+                        <th>Счет</th>
+                        <th class="court-header">🔵 Корт 2</th>
+                        <th>Счет</th>
+                        <th>🟡 Отдых</th>
+                    </tr>
+                </thead>
+                <tbody id="schedule-body">
+                    <!-- Будет заполнено JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Турнирная таблица -->
+        <div id="standings" class="tab-content">
+            <h2>🏆 Турнирная таблица</h2>
+            <p class="help-text">
+                Сортировка: 1) По победам, 2) По разности мячей, 3) По личным встречам
+            </p>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Место</th>
+                        <th>Игрок</th>
+                        <th>Матчи</th>
+                        <th>Победы</th>
+                        <th>Поражения</th>
+                        <th>Мячи за</th>
+                        <th>Мячи против</th>
+                        <th>Разность</th>
+                        <th>%</th>
+                    </tr>
+                </thead>
+                <tbody id="standings-body">
+                    <!-- Будет заполнено JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Матрица встреч -->
+        <div id="matrix" class="tab-content">
+            <h2>📊 Матрица встреч</h2>
+            <p class="help-text">Показывает все результаты между игроками (победы/общее количество матчей)</p>
+            <table class="results-table" id="matrix-table">
+                <!-- Будет заполнено JS -->
+            </table>
+        </div>
+
+        <!-- Статистика -->
+        <div id="stats" class="tab-content">
+            <h2>📈 Детальная статистика</h2>
+            <div class="stats-grid" id="stats-grid">
+                <!-- Будет заполнено JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
