@@ -1,0 +1,61 @@
+import type { NitroApp } from 'nitropack'
+import type { Server as HttpServer } from 'http'
+import { Server as SocketIOServer } from 'socket.io'
+
+interface NitroAppExtended extends NitroApp {
+  h3App?: {
+    nodeHandler?: {
+      server?: HttpServer
+    }
+  }
+  localServer?: HttpServer
+}
+
+declare global {
+  var __socketIO: SocketIOServer | undefined
+  var __nitro_server: HttpServer | undefined
+}
+
+export default defineNitroPlugin((nitroApp: NitroApp) => {
+  const app = nitroApp as NitroAppExtended
+  const server = app.h3App?.nodeHandler?.server || 
+                 app.localServer ||
+                 globalThis.__nitro_server
+
+  if (!server) {
+    console.warn('[Socket.io] Could not get server instance - WebSocket disabled')
+    return
+  }
+
+  const io = new SocketIOServer(server, {
+    cors: {
+      origin: '*',
+      methods: ['GET', 'POST']
+    },
+    path: '/socket.io/'
+  })
+
+  globalThis.__socketIO = io
+
+  io.on('connection', (socket) => {
+    console.log(`[Socket.io] Client connected: ${socket.id}`)
+
+    socket.on('join:tournament', (code: string) => {
+      const room = `tournament:${code.toUpperCase()}`
+      socket.join(room)
+      console.log(`[Socket.io] ${socket.id} joined room ${room}`)
+    })
+
+    socket.on('leave:tournament', (code: string) => {
+      const room = `tournament:${code.toUpperCase()}`
+      socket.leave(room)
+      console.log(`[Socket.io] ${socket.id} left room ${room}`)
+    })
+
+    socket.on('disconnect', () => {
+      console.log(`[Socket.io] Client disconnected: ${socket.id}`)
+    })
+  })
+
+  console.log('[Socket.io] Server initialized')
+})

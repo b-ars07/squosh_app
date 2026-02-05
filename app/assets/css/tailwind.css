@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  body {
+    @apply font-sans antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply px-4 py-3 rounded-xl font-bold text-white cursor-pointer transition-all duration-300 min-h-[52px] flex items-center justify-center;
+  }
+  
+  .btn:active {
+    @apply scale-95;
+  }
+  
+  .btn-primary {
+    @apply bg-green-500/80 hover:bg-green-600/80;
+  }
+  
+  .btn-danger {
+    @apply bg-red-500/80 hover:bg-red-600/80;
+  }
+  
+  .card {
+    @apply bg-white/10 backdrop-blur-md rounded-2xl p-4 shadow-lg;
+  }
+  
+  .tab {
+    @apply px-4 py-3 bg-white/20 border-none rounded-xl text-white cursor-pointer text-sm font-semibold transition-all duration-300 min-h-[48px] min-w-[48px] flex items-center justify-center flex-1 max-w-[120px];
+  }
+  
+  .tab.active {
+    @apply bg-white/40 scale-105;
+  }
+  
+  .score-input {
+    @apply w-14 h-14 p-2 text-center border-2 border-white/30 rounded-lg bg-white/95 text-gray-800 text-base font-bold appearance-none;
+  }
+  
+  .score-input:focus {
+    @apply outline-none border-green-500 bg-white scale-110;
+  }
+  
+  .score-input.valid {
+    @apply border-green-500 bg-green-500/20;
+  }
+  
+  .score-input.invalid {
+    @apply border-orange-500 bg-orange-500/20;
+  }
+  
+  .table-cell {
+    @apply px-2 py-3 text-center border-b border-white/20 align-middle;
+  }
+  
+  .table-header {
+    @apply bg-white/20 font-bold text-xs sticky top-0 z-10;
+  }
+  
+  .court1-cell {
+    @apply bg-green-500/30 font-bold text-xs leading-tight;
+  }
+  
+  .court2-cell {
+    @apply bg-blue-500/30 font-bold text-xs leading-tight;
+  }
+  
+  .resting-cell {
+    @apply bg-yellow-500/30 opacity-80 text-xs;
+  }
+  
+  .player-card {
+    @apply bg-white/15 rounded-xl p-4 border-2 border-white/30;
+  }
+  
+  .warning-box {
+    @apply bg-blue-500/30 border border-blue-500/60 rounded-xl p-4 text-sm;
+  }
+  
+  .storage-info {
+    @apply bg-green-500/20 border border-green-500/40 rounded-xl p-3 text-sm text-center;
+  }
+}
